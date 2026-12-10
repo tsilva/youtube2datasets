@@ -35,7 +35,7 @@ pythonpath = ["src"]
 testpaths = ["tests"]
 
 [tool.uv]
-exclude-newer = "7 days"
+exclude-newer = "24 hours"
 constraint-dependencies = [
   "filelock>=4.2.1",
   "mistralai!=2.4.6",

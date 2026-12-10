@@ -24,7 +24,7 @@ jobs:
           uv-version: "latest"
       - name: Install FFmpeg runtime prerequisite
         run: sudo apt-get update && sudo apt-get install --yes ffmpeg
-      - run: uv lock --check --exclude-newer "7 days"
+      - run: uv lock --check --exclude-newer "24 hours"
       - run: uv sync --frozen --extra dev
       - run: uv audit --frozen
       - run: uv run --no-sync ruff check .
