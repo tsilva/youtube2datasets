@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/tsilva/youtube2datasets/main/logo.png" alt="youtube2datasets" width="420" />
+  <img src="https://raw.githubusercontent.com/tsilva/youtube2datasets/main/logo.png" alt="youtube2datasets" width="280" />
   <br />
   <!-- repo-tagline:start -->
   <strong>🎞️ Turn videos into Hugging Face-ready image datasets 🎞️</strong>
