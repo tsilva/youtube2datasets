@@ -65,6 +65,7 @@ selected dataset directory.
 - Output directories contain a split folder with `images/` and `metadata.jsonl`, plus `manifest.json` and `video_metadata/*.json`.
 - Resize options fit frames inside the requested bounds without cropping. If only one dimension is supplied, frames scale by that dimension.
 - `--skip-range` uses absolute timestamps from the source video. It may be repeated.
+- Uploads read each split’s metadata and embed the original WebP bytes without decoding them. Keep frames under the split’s `images/` directory. Downstream image viewing may require Pillow.
 - Hub uploads use `--hf-token` when provided, otherwise `HF_TOKEN`.
 
 ## Architecture

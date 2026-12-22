@@ -4,9 +4,12 @@ import json
 import subprocess
 from pathlib import Path
 
-from datasets import load_dataset
+import pytest
+from datasets import Image
+from datasets.table import embed_table_storage
 
 from youtube2datasets.dataset import prepare_dataset
+from youtube2datasets.hf import load_prepared_dataset
 from youtube2datasets.models import PrepareConfig, SourceSpec
 from youtube2datasets.timecode import parse_time_range
 
@@ -63,6 +66,27 @@ def test_prepare_dataset_from_local_video(tmp_path: Path) -> None:
     video_metadata_files = list((output_dir / "video_metadata").glob("*.json"))
     assert len(video_metadata_files) == 1
 
-    loaded = load_dataset("imagefolder", data_dir=str(output_dir))
+    loaded = load_prepared_dataset(output_dir)
     assert loaded["train"].num_rows == 3
-    assert loaded["train"][0]["tag_platform"] == "zx-spectrum"
+    frames = loaded["train"]
+    assert frames.features["image"] == Image()
+    assert frames["tag_platform"][0] == "zx-spectrum"
+    assert "file_name" not in frames.column_names
+    embedded = frames.with_format("arrow").map(embed_table_storage, batched=True)
+    for row, record in zip(embedded.data.table.to_pylist(), records, strict=True):
+        image = row["image"]
+        assert image["path"] == Path(record["file_name"]).name
+        assert image["bytes"] == (output_dir / "train" / record["file_name"]).read_bytes()
+
+
+def test_upload_rejects_external_frames(tmp_path: Path) -> None:
+    split = tmp_path / "train"
+    images = split / "images"
+    images.mkdir(parents=True)
+    outside = tmp_path / "outside.webp"
+    outside.write_bytes(b"not a frame")
+    (images / "linked.webp").symlink_to(outside)
+    for path in ("../outside.webp", str(outside), "images/linked.webp"):
+        (split / "metadata.jsonl").write_text(json.dumps({"file_name": path, "tag": "x"}))
+        with pytest.raises(ValueError, match="local WebP"):
+            load_prepared_dataset(tmp_path)
